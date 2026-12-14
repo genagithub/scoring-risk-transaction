@@ -154,6 +154,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
     fig_update = go.Figure(fig_pca)
     prob_fail_text = "0.00%"
     loss_text = "0.00"
+    action_text = " "
     style_res1 = {"color": "black"}
     style_res2 = {"color": "black"}
 
