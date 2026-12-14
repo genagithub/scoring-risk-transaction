@@ -88,8 +88,6 @@ probability_text = html.B(id="probability", children=[], style={})
 loss_text = html.B(id="loss", children=[], style={})
 action_text = html.B(id="action", children=[])
 
-fig = go.Figure()
-
 app = dash.Dash(__name__)
 server = app.server
 
@@ -97,7 +95,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
     html.A(href="https://github.com/genagithub/scoring-risk-transaction/blob/main/README.md", children=[html.H1("Recomendaciones operativas en planificaciones comerciales", id="title",className="e4_title")]),
     html.Div(id="dashboard", className="e4_dashboard", children=[
         html.Div(id="graph_div", className="e4_graph_div", children=[
-            dcc.Graph(id="graph_pca", className="e4_graph", figure=fig_pca),
+            dcc.Graph(id="barchar", className="e4_graph", figure={}),
             html.Div(id="table_div", className="e4_graph", children=[
                 dash_table.DataTable(id="table",
                       columns=[
@@ -132,7 +130,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
 
 
 @app.callback(
-    [Output(component_id="graph_pca",component_property="figure"),
+    [Output(component_id="barchar",component_property="figure"),
     Output(component_id="probability",component_property="children"),
     Output(component_id="probability",component_property="style"),
     Output(component_id="loss",component_property="children"),
