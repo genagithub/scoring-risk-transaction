@@ -12,7 +12,7 @@ a {
 .e4_title {
     color: white;
     margin: 10px 0 20px 0;
-    text-align:center;
+    text-align: center;
     font-family:"no-roboto",sans-serif;
     text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px  1px 0 #000, 1px  1px 0 #000;
 }
@@ -29,6 +29,7 @@ a {
     flex-direction:column;
     justify-content:center;
     align-items:center;
+    text-align:center;
 }
 .e4_graph_div {
     display:flex;
