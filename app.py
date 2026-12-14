@@ -9,7 +9,6 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, FunctionTransformer
 from category_encoders import TargetEncoder
 from sklearn.pipeline import Pipeline
-from sklearn.decomposition import PCA
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.ensemble import BaggingClassifier
 
@@ -80,35 +79,22 @@ bagging_knn = BaggingClassifier(
     bootstrap=True,
     n_jobs=1             
 )
-
 bagging_knn.fit(X_train_processed, y_train)
 
-X_train_pca = X_train[numeric_vars + numeric_var_limited]
-pca = PCA(n_components=2, random_state=42)
-pca_results = pca.fit_transform(X_train_pca)
-df_pca = pd.DataFrame(pca_results, columns=["PC1", "PC2"])
-df_pca["Order Success"] = y_train.values
-
-success = df_pca.loc[df_pca["Order Success"] == 1,:]
-fails = df_pca.loc[df_pca["Order Success"] == 0,:]
-
-prc = df["Order Success"].value_counts(normalize=True)
-success_prc = round(prc.get(1, 0) * 100, 1)
-fails_prc = round(prc.get(0, 0) * 100, 1)
+q75 = df["Product Price"].quantile(0.75)
+q50 = df["Product Price"].quantile(0.5)
 
 probability_text = html.B(id="probability", children=[], style={})
+loss_text = html.B(id="loss", children=[], style={})
+action_text = html.B(id="action", children=[])
 
-fig_pca = go.Figure()
-fig_pca.add_trace(go.Scatter(x=success["PC1"], y=success["PC2"], mode="markers", marker_color="green", name=f"Completadas ({success_prc}%)"))
-fig_pca.add_trace(go.Scatter(x=fails["PC1"], y=fails["PC2"], mode="markers", marker_color="red", name=f"Sin Éxito ({fails_prc}%)"))
-fig_pca.update_layout(title="Resultados de Operaciones Históricas")
-fig_pca.update_layout(legend=dict(font=dict(size=9)))
+fig = go.Figure()
 
 app = dash.Dash(__name__)
 server = app.server
 
-app.layout =  html.Div(id="body",className="e4_body",children=[
-    html.A(href="https://github.com/genagithub/proyecto-4/blob/main/README.md",children=[html.H1("Evaluación de riesgo en planificaciones comerciales",id="title",className="e4_title")]),
+app.layout =  html.Div(id="body", className="e4_body", children=[
+    html.A(href="https://github.com/genagithub/scoring-risk-transaction/blob/main/README.md", children=[html.H1("Recomendaciones operativas en planificaciones comerciales", id="title",className="e4_title")]),
     html.Div(id="dashboard", className="e4_dashboard", children=[
         html.Div(id="graph_div", className="e4_graph_div", children=[
             dcc.Graph(id="graph_pca", className="e4_graph", figure=fig_pca),
@@ -138,7 +124,9 @@ app.layout =  html.Div(id="body",className="e4_body",children=[
             dcc.Dropdown(id="input_6", options=[{"label": i, "value": i} for i in df["Shipping Mode"].unique()], placeholder="Tipo Envío", style={"width":"150px"}),
             html.Button(id="button", className="e4_button", children="Enviar", n_clicks=0)
         ]),
-        html.P(["predicción: riesgo de fracaso del ",probability_text],className="e4_predict")
+        html.P(["Nivel de riesgo: ", probability_text], className="e4_predict"),
+        html.P(["Pérdida estimada: $", loss_text], className="e4_predict"),
+        html.P(["Acción sugerida: ", action_text], className="e4_predict")
     ])
 ])
 
@@ -147,6 +135,9 @@ app.layout =  html.Div(id="body",className="e4_body",children=[
     [Output(component_id="graph_pca",component_property="figure"),
     Output(component_id="probability",component_property="children"),
     Output(component_id="probability",component_property="style"),
+    Output(component_id="loss",component_property="children"),
+    Output(component_id="loss",component_property="style"),
+    Output(component_id="action",component_property="children"),
     Output(component_id="table", component_property="data")],
     [Input(component_id="button",component_property="n_clicks")],
     [State(component_id="input_1",component_property="value"),
@@ -162,10 +153,14 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
   
     fig_update = go.Figure(fig_pca)
     prob_fail_text = "0.00%"
-    style_res = {"color": "black"}
+    loss_text = "0.00"
+    style_res1 = {"color": "black"}
+    style_res2 = {"color": "black"}
 
     inputs = [var_1, var_2, var_3, var_4, var_5, var_6]
+    
     if n_clicks > 0 and all(v is not None for v in inputs):
+        
         new_object = pd.DataFrame({
             "Days for shipment (scheduled)": [float(var_1)],
             "Order Region": [str(var_2)],
@@ -175,39 +170,65 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             "Shipping Mode": [str(var_6)]
         })
 
+        product_price = int(new_object["Product Price"][0])
+        discount_ratio = float(new_object["Discount Ratio"][0])
+
         object_processed = preprocess_pipeline.transform(new_object)
         object_processed = pd.DataFrame(object_processed, columns=feature_names)
         obj_pca = pca.transform(object_processed[numeric_vars + numeric_var_limited])
-        
-        prob_fail = bagging_knn.predict_proba(object_processed)[0,0] * 100 
-        prob_fail_text = f"{prob_fail:.2f}%"
 
-        if prob_fail <= 25:
+        prob_fail = calibrated_model.predict_proba(object_processed)[0,0] * 100
+        prob_fail_text = f"{prob_fail:.2f}%"
+        loss_income = round(prob_fail * product_price, 2)
+
+        if prob_fail <= 25.0:
             factor = prob_fail / 25
             hue = int(120 - (factor * 60))
-            color_res = f"hsl({hue}, 100%, 50%)"
-        elif 25 < prob_fail <= 50:
+            color_res1 = f"hsl({hue}, 100%, 50%)"
+            prob_fail_text += " (Tolerable)"
+            action_text = "Aprobación automática y liberación inmediata de guía logística. Sin fricción comercial."
+        elif 25.0 < prob_fail <= 40.0:
             factor = (prob_fail - 25) / 25
             hue = int(60 - (factor * 60))
-            color_res = f"hsl({hue}, 100%, 50%)"
-        elif 50 < prob_fail <= 75:
-            factor = (prob_fail - 50) / 25
+            color_res1 = f"hsl({hue}, 100%, 50%)"
+            prob_fail_text += " (Preventivo)"
+            if product_price >= q75:
+                loss_text = str(loss_income) + " (Exposición Crítica)"
+                color_res2 = "#64748b"
+                action_text = "Validación preventiva prioritaria. Confirmación automática por WhatsApp/Email antes del picking."
+            else:
+                loss_text = str(loss_income) + " (Exposición Moderada)"
+                color_loss = "#d97706"
+                action_text = "Flujo estándar con alerta de monitoreo en tránsito. No requiere intervención manual."
+        elif 40.0 < prob_fail <= 70.0:
+            factor = (prob_fail - 40) / 25
             lightness = int(50 - (factor * 15))
             color_res = f"hsl(0, 100%, {lightness}%)"
+            prob_fail_text += " (Crítico)"
+            if product_price >= q50 or discount_ratio > 0.15:
+                loss_text = str(loss_income) + " (Exposición Crítica)"
+                color_res2 = "#64748b"
+                action_text = "Auditoría comercial obligatoria. Retener despacho hasta confirmar pago, stock y datos del comprador."
+            else:
+                loss_text = str(loss_income) + " (Exposición Moderada)"
+                color_res2 = "#64748b"
+                action_text = "Verificación automatizada de doble factor (OTP/Email) antes de asignar transporte."
         else:
-            factor = (prob_fail - 75) / 25
+            factor = (prob_fail - 70) / 25
             lightness = int(35 - (factor * 20))
             color_res = f"hsl(0, 100%, {lightness}%)"
+            prob_fail_text += " (Bloqueo Preventivo)"
+            if product_price >= q75:
+                loss_text = str(loss_income) + " (Exposición Crítica)"
+                color_res2 = "#b91c1c"
+                action_text = "Bloqueo de despacho inmediato y contacto ejecutivo. Exigir pago anticipado verificado o cambio a envío estándar."
+            else:
+                loss_text = str(loss_income) + " (Exposición Moderada)"
+                color_res2 = "#d97706"
+                action_text = "Cancelación preventiva / re-cotización automática para evitar costos de logística inversa y flete fallido."
 
-        style_res = {"color":color_res}      
-      
-        fig_update.add_trace(go.Scatter(
-            x=[obj_pca[0, 0]],
-            y=[obj_pca[0, 1]],
-            mode="markers",
-            marker=dict(color="blueviolet", size=12, symbol="star"),
-            name=f"Nueva Operación {n_clicks}"
-        ))
+        style_res1 = {"color":color_res1}
+        style_res2 = {"color":color_res2}
               
         new_row = {
             "Days for shipment (scheduled)": [float(var_1)],
@@ -221,8 +242,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         
         table_data.append(new_row)
 
-    return fig_update, prob_fail_text, style_res, table_data
-
+    return fig_update, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8050))
