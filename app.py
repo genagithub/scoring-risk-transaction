@@ -157,7 +157,8 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
     action_text = " "
     style_res1 = {"color": "black"}
     style_res2 = {"color": "black"}
-
+    table_data = []
+    
     inputs = [var_1, var_2, var_3, var_4, var_5, var_6]
     
     if n_clicks > 0 and all(v is not None for v in inputs):
