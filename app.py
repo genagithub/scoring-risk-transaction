@@ -269,25 +269,25 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
                 text=[f"{p:.1f}%" for p in probs_fail],
                 textposition="outside"
             )
-         )
+        )
 
         fig_what_if.add_hline(
-           y=40, 
-           line_dash="dash", 
-           line_color="#7f8c8d", 
-           annotation_text="Umbral Crítico (40%)",
-           annotation_position="top right"
+            y=40, 
+            line_dash="dash", 
+            line_color="#7f8c8d", 
+            annotation_text="Umbral Crítico (40%)",
+            annotation_position="top right"
         )
 
         fig_what_if.update_layout(
-           title="Simulación What-If: Riesgo según Modalidad de Envío",
-           yaxis_title="Probabilidad de Fracaso (%)",
-           yaxis_range=[0, 105],
-           xaxis_title="",
-           margin=dict(l=20, r=20, t=45, b=20),
-           height=260,
-           plot_bgcolor="rgba(0,0,0,0)",
-           paper_bgcolor="rgba(0,0,0,0)"
+            title="Simulación What-If: Riesgo según Modalidad de Envío",
+            yaxis_title="Probabilidad de Fracaso (%)",
+            yaxis_range=[0, 105],
+            xaxis_title="",
+            margin=dict(l=20, r=20, t=45, b=20),
+            height=260,
+            plot_bgcolor="rgba(0,0,0,0)",
+            paper_bgcolor="rgba(0,0,0,0)"
         )
         
     return barchart, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
