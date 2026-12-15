@@ -63,8 +63,8 @@ a {
     cursor:pointer;
 }
 .e4_div_prescription{
-    width:125px;
-    height: 150px;
+    width:80%;
+    height:100px;
     display: flex;
     flex-direction:column;
     justify-content:center;
