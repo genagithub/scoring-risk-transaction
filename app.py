@@ -86,7 +86,7 @@ q50 = df["Product Price"].quantile(0.5)
 
 probability_text = html.B(id="probability", children=[], style={})
 loss_text = html.B(id="loss", children=[], style={})
-action_text = html.B(id="action", children=[])
+action_text = html.B(id="action", children=[], style={"font-weight":"500"})
 
 app = dash.Dash(__name__)
 server = app.server
@@ -125,7 +125,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
         html.Div(id="div_prescription", className="e4_div_prescription", children=[
             html.P(["Nivel de riesgo: ", probability_text], className="e4_predict"),
             html.P(["Pérdida estimada: $", loss_text], className="e4_predict"),
-            html.P(["Acción sugerida: ", action_text], className="e4_predict")
+            html.P(action_text, className="e4_predict")
         ])
     ])
 ])
@@ -187,7 +187,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             hue = int(120 - (factor * 60))
             color_res1 = f"hsl({hue}, 100%, 50%)"
             prob_fail_text += " (Tolerable)"
-            action_text = "Aprobación automática y liberación inmediata de guía logística. Sin fricción comercial."
+            action_text = "Aprobación automática y liberación inmediata de guía logística: sin fricción comercial."
         elif 25.0 < prob_fail <= 40.0:
             factor = (prob_fail - 25) / 25
             hue = int(60 - (factor * 60))
@@ -196,11 +196,11 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             if product_price >= q75:
                 loss_text = str(loss_income) + " (Exposición Crítica)"
                 color_res2 = "#64748b"
-                action_text = "Validación preventiva prioritaria. Confirmación automática por WhatsApp/Email antes del picking."
+                action_text = "Validación preventiva prioritaria: confirmación automática por WhatsApp/Email antes del picking."
             else:
                 loss_text = str(loss_income) + " (Exposición Moderada)"
                 color_loss = "#d97706"
-                action_text = "Flujo estándar con alerta de monitoreo en tránsito. No requiere intervención manual."
+                action_text = "Flujo estándar con alerta de monitoreo en tránsito: no requiere intervención manual."
         elif 40.0 < prob_fail <= 70.0:
             factor = (prob_fail - 40) / 25
             lightness = int(50 - (factor * 15))
@@ -209,7 +209,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             if product_price >= q50 or discount_ratio > 0.15:
                 loss_text = str(loss_income) + " (Exposición Crítica)"
                 color_res2 = "#64748b"
-                action_text = "Auditoría comercial obligatoria. Retener despacho hasta confirmar pago, stock y datos del comprador."
+                action_text = "Auditoría comercial obligatoria: retener despacho hasta confirmar pago, stock y datos del comprador."
             else:
                 loss_text = str(loss_income) + " (Exposición Moderada)"
                 color_res2 = "#64748b"
