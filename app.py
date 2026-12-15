@@ -169,7 +169,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         new_object = pd.DataFrame({
             "Days for shipment (scheduled)": [float(var_1)],
             "Product Price": [float(var_2)],
-            "Discount Ratio": [float(var_3)],
+            "Discount Ratio": [float(var_3 / 100)],
             "Order Region": [str(var_4)],
             "Category Name": [str(var_5)],
             "Shipping Mode": [str(var_6)]
