@@ -180,7 +180,6 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
 
         object_processed = preprocess_pipeline.transform(new_object)
         object_processed = pd.DataFrame(object_processed, columns=feature_names)
-        obj_pca = pca.transform(object_processed[numeric_vars + numeric_var_limited])
 
         prob_fail = calibrated_model.predict_proba(object_processed)[0,0] * 100
         loss_income = (prob_fail / 100) * product_price
@@ -223,7 +222,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             factor = (prob_fail - 70) / 25
             lightness = int(35 - (factor * 20))
             color_res1 = f"hsl(0, 100%, {lightness}%)"
-            prob_fail_text += " (Bloqueo Preventivo)"
+            prob_fail_text = f"{prob_fail:.2f}% (Bloqueo Preventivo)"
             if product_price >= q75:
                 action_text = "Bloqueo de despacho inmediato y contacto ejecutivo. Exigir pago anticipado verificado o cambio a envío estándar."
             else:
@@ -236,9 +235,9 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             "Days for shipment (scheduled)": int(var_1),
             "Product Price": flaot(var_2),
             "Discount Ratio": float(var_3),
-            "Order Region": var_4,
-            "Category Name":var_5,
-            "Shipping Mode": var_6,
+            "Order Region": str(var_4),
+            "Category Name": str(var_5),
+            "Shipping Mode": str(var_6),
             "Fail Risk": prob_fail_text
         }
         table_data.append(new_row)
@@ -248,7 +247,8 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         df_simulation["Shipping Mode"] = shipping_mode
          
         df_simulation_processed = preprocess_pipeline.transform(df_simulation)
-        probs_frail = calibrated_model.predict_proba(df_simulation_processed)[:, 0] * 100  
+        df_simulation_processed = pd.DataFrame(df_simulation_processed, columns=feature_names)
+        probs_fail = calibrated_model.predict_proba(df_simulation_processed)[:, 0] * 100  
 
         bars_colors = []
         for p in probs_fail:
