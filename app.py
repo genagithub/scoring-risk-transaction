@@ -36,9 +36,9 @@ def caps_outliers(df, columns):
 
 df, caps = caps_outliers(df, ["Product Price", "Discount Ratio"])
 
-numeric_var_limited = ["Discount Ratio"]
-categorical_vars = ["Category Name", "Order Region", "Shipping Mode"]
 numeric_vars = ["Days for shipment (scheduled)", "Product Price"]
+numeric_var_limited = ["Discount Ratio"]
+categorical_vars = ["Order Region", "Category Name", "Shipping Mode"]
 
 X_train, y_train = df[categorical_vars + numeric_vars + numeric_var_limited], df["Order Success"]
 
@@ -67,7 +67,7 @@ preprocess_pipeline = Pipeline([
 ])
 
 X_train_processed = preprocess_pipeline.fit_transform(X_train, y_train)
-feature_names = numeric_vars + categorical_vars + numeric_var_limited
+feature_names = numeric_vars + numeric_var_limited + categorical_vars
 X_train_processed = pd.DataFrame(X_train_processed, columns=feature_names, index=X_train.index)
 
 knn_classifier = KNeighborsClassifier(n_neighbors=5)
@@ -156,10 +156,11 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
     fig_what_if = go.Figure()
     prob_fail_text = "0.00%"
     loss_text = "0.00"
-    action_text = " "
+    action_text = ""
     style_res1 = {"color": "black"}
     style_res2 = {"color": "black"}
-    table_data = []
+    if table_data is None:
+        table_data = []
     
     inputs = [var_1, var_2, var_3, var_4, var_5, var_6]
     
@@ -167,10 +168,10 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         
         new_object = pd.DataFrame({
             "Days for shipment (scheduled)": [float(var_1)],
-            "Order Region": [str(var_2)],
-            "Category Name": [str(var_3)],
-            "Product Price": [float(var_4)],
-            "Discount Ratio": [float(var_5)],
+            "Product Price": [float(var_2)],
+            "Discount Ratio": [float(var_3)],
+            "Order Region": [str(var_4)],
+            "Category Name": [str(var_5)],
             "Shipping Mode": [str(var_6)]
         })
 
@@ -182,79 +183,75 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         obj_pca = pca.transform(object_processed[numeric_vars + numeric_var_limited])
 
         prob_fail = calibrated_model.predict_proba(object_processed)[0,0] * 100
-        prob_fail_text = f"{prob_fail:.2f}%"
-        loss_income = round(prob_fail * product_price, 2)
+        loss_income = (prob_fail / 100) * product_price
 
+        if loss_income <= q50_loss:
+            loss_text = f"${loss_income:,.2f} (Exposición Controlada)"
+            color_res2 = "#64748b"
+        elif loss_income <= q75_loss:
+            loss_text = f"${loss_income:,.2f} (Exposición Moderada)"
+            color_res2 = "#d97706"
+        else:
+            loss_text = f"${loss_income:,.2f} (Exposición Crítica)"
+            color_res2 = "#b91c1c"
+        
         if prob_fail <= 25.0:
             factor = prob_fail / 25
             hue = int(120 - (factor * 60))
             color_res1 = f"hsl({hue}, 100%, 50%)"
-            prob_fail_text += " (Tolerable)"
-            action_text = "Aprobación automática y liberación inmediata de guía logística: sin fricción comercial."
+            prob_fail_text = f"{prob_fail:.2f}% (Tolerable)"
+            action_text = "Aprobación automática y liberación inmediata de guía logística: sin fricción comercial."                  
         elif 25.0 < prob_fail <= 40.0:
             factor = (prob_fail - 25) / 25
             hue = int(60 - (factor * 60))
             color_res1 = f"hsl({hue}, 100%, 50%)"
-            prob_fail_text += " (Preventivo)"
+            prob_fail_text = f"{prob_fail:.2f}% (Preventivo)"
             if product_price >= q75:
-                loss_text = str(loss_income) + " (Exposición Crítica)"
-                color_res2 = "#64748b"
                 action_text = "Validación preventiva prioritaria: confirmación automática por WhatsApp/Email antes del picking."
             else:
-                loss_text = str(loss_income) + " (Exposición Moderada)"
-                color_loss = "#d97706"
                 action_text = "Flujo estándar con alerta de monitoreo en tránsito: no requiere intervención manual."
         elif 40.0 < prob_fail <= 70.0:
             factor = (prob_fail - 40) / 25
             lightness = int(50 - (factor * 15))
-            color_res = f"hsl(0, 100%, {lightness}%)"
-            prob_fail_text += " (Crítico)"
+            color_res1 = f"hsl(0, 100%, {lightness}%)"
+            prob_fail_text = f"{prob_fail:.2f}% (Crítico)"
             if product_price >= q50 or discount_ratio > 0.15:
-                loss_text = str(loss_income) + " (Exposición Crítica)"
-                color_res2 = "#64748b"
                 action_text = "Auditoría comercial obligatoria: retener despacho hasta confirmar pago, stock y datos del comprador."
             else:
-                loss_text = str(loss_income) + " (Exposición Moderada)"
-                color_res2 = "#64748b"
                 action_text = "Verificación automatizada de doble factor (OTP/Email) antes de asignar transporte."
         else:
             factor = (prob_fail - 70) / 25
             lightness = int(35 - (factor * 20))
-            color_res = f"hsl(0, 100%, {lightness}%)"
+            color_res1 = f"hsl(0, 100%, {lightness}%)"
             prob_fail_text += " (Bloqueo Preventivo)"
             if product_price >= q75:
-                loss_text = str(loss_income) + " (Exposición Crítica)"
-                color_res2 = "#b91c1c"
                 action_text = "Bloqueo de despacho inmediato y contacto ejecutivo. Exigir pago anticipado verificado o cambio a envío estándar."
             else:
-                loss_text = str(loss_income) + " (Exposición Moderada)"
-                color_res2 = "#d97706"
                 action_text = "Cancelación preventiva / re-cotización automática para evitar costos de logística inversa y flete fallido."
 
         style_res1 = {"color":color_res1}
         style_res2 = {"color":color_res2}
               
         new_row = {
-            "Days for shipment (scheduled)": [float(var_1)],
-            "Order Region": var_2,
-            "Category Name": var_3,
-            "Product Price": var_4,
-            "Discount Ratio":var_5,
+            "Days for shipment (scheduled)": int(var_1),
+            "Product Price": round(var_2, 2),
+            "Discount Ratio": round(var_3, 2),
+            "Order Region": var_4,
+            "Category Name":var_5,
             "Shipping Mode": var_6,
             "Fail Risk": prob_fail_text
         }
-
         table_data.append(new_row)
 
         shipping_mode = ["Same Day", "First Class", "Second Class", "Standard Class"]
         df_simulation = pd.concat([new_object] * len(shipping_mode), ignore_index=True)
         df_simulation["Shipping Mode"] = shipping_mode
          
-        df_simulation_processed = preprocess_pipeline.transform(new_object)
+        df_simulation_processed = preprocess_pipeline.transform(df_simulation)
         probs_frail = calibrated_model.predict_proba(df_simulation_processed)[:, 0] * 100  
 
         bars_colors = []
-        for p in probs_fracaso:
+        for p in probs_fail:
             if p <= 25:
                 bars_colors.append("#27ae60")  
             elif p > 25 and p <= 40:
@@ -293,7 +290,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             paper_bgcolor="rgba(0,0,0,0)"
         )
         
-    return barchart, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
+    return fig_what_if, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8050))
