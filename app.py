@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import dash
 from dash import html, dcc, dash_table
 from dash.dependencies import Output, Input, State
+from sklearn.model_selection import train_test_split
 from category_encoders import TargetEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, FunctionTransformer
