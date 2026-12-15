@@ -175,7 +175,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             "Shipping Mode": [str(var_6)]
         })
 
-        product_price = int(new_object["Product Price"][0])
+        product_price = float(new_object["Product Price"][0])
         discount_ratio = float(new_object["Discount Ratio"][0])
 
         object_processed = preprocess_pipeline.transform(new_object)
@@ -185,10 +185,10 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         prob_fail = calibrated_model.predict_proba(object_processed)[0,0] * 100
         loss_income = (prob_fail / 100) * product_price
 
-        if loss_income <= q50_loss:
+        if loss_income <= q50:
             loss_text = f"${loss_income:,.2f} (Exposición Controlada)"
             color_res2 = "#64748b"
-        elif loss_income <= q75_loss:
+        elif loss_income <= q75:
             loss_text = f"${loss_income:,.2f} (Exposición Moderada)"
             color_res2 = "#d97706"
         else:
@@ -234,8 +234,8 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
               
         new_row = {
             "Days for shipment (scheduled)": int(var_1),
-            "Product Price": round(var_2, 2),
-            "Discount Ratio": round(var_3, 2),
+            "Product Price": flaot(var_2),
+            "Discount Ratio": float(var_3),
             "Order Region": var_4,
             "Category Name":var_5,
             "Shipping Mode": var_6,
@@ -254,9 +254,9 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         for p in probs_fail:
             if p <= 25:
                 bars_colors.append("#27ae60")  
-            elif p > 25 and p <= 40:
+            elif p <= 40:
                 bars_colors.append("#f39c12")  
-            elif p > 40 and p <= 70:
+            elif p <= 70:
                 bars_colors.append("#e67e22")  
             else:
                 bars_colors.append("#c0392b")
