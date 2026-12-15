@@ -151,7 +151,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
 
 def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data):
   
-    barchart = go.Figure()
+    fig_what_if = go.Figure()
     prob_fail_text = "0.00%"
     loss_text = "0.00"
     action_text = " "
@@ -240,9 +240,56 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             "Shipping Mode": var_6,
             "Fail Risk": prob_fail_text
         }
-        
+
         table_data.append(new_row)
 
+        shipping_mode = ["Same Day", "First Class", "Second Class", "Standard Class"]
+        df_simulation = pd.concat([new_object] * len(shipping_mode), ignore_index=True)
+        df_simulation["Shipping Mode"] = shipping_mode
+         
+        df_simulation_processed = preprocess_pipeline.transform(new_object)
+        probs_frail = calibrated_model.predict_proba(df_simulation_processed)[:, 0] * 100  
+
+        bars_colors = []
+        for p in probs_fracaso:
+            if p <= 25:
+                bars_colors.append("#27ae60")  
+            elif p > 25 and p <= 40:
+                bars_colors.append("#f39c12")  
+            elif p > 40 and p <= 70:
+                bars_colors.append("#e67e22")  
+            else:
+                bars_colors.append("#c0392b")
+               
+        fig_what_if = go.Figure(
+            go.Bar(
+                x=shipping_mode,
+                y=probs_fail,
+                marker_color=bars_colors,
+                text=[f"{p:.1f}%" for p in probs_fail],
+                textposition="outside"
+           )
+        )
+
+      fig_what_if.add_hline(
+          y=40, 
+          line_dash="dash", 
+          line_color="#7f8c8d", 
+          annotation_text="Umbral Crítico (40%)",
+          annotation_position="top right"
+      )
+
+      fig_what_if.update_layout(
+          title="Simulación What-If: Riesgo según Modalidad de Envío",
+          yaxis_title="Probabilidad de Fracaso (%)",
+          yaxis_range=[0, 105],
+          xaxis_title="",
+          margin=dict(l=20, r=20, t=45, b=20),
+          height=260,
+          plot_bgcolor="rgba(0,0,0,0)",
+           paper_bgcolor="rgba(0,0,0,0)"
+      )
+        
     return barchart, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
 
 if __name__ == "__main__":
