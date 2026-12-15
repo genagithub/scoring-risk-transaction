@@ -40,7 +40,11 @@ numeric_vars = ["Days for shipment (scheduled)", "Product Price"]
 numeric_var_limited = ["Discount Ratio"]
 categorical_vars = ["Order Region", "Category Name", "Shipping Mode"]
 
-X_train, y_train = df[categorical_vars + numeric_vars + numeric_var_limited], df["Order Success"]
+X_train, X_test, y_train, y_test = train_test_split(X,
+                                                    y,
+                                                    test_size=0.2,
+                                                    random_state=42,
+                                                    stratify=y)
 
 umbral = 0.025
 categories_distribution = X_train["Category Name"].value_counts(normalize=True)
@@ -67,8 +71,10 @@ preprocess_pipeline = Pipeline([
 ])
 
 X_train_processed = preprocess_pipeline.fit_transform(X_train, y_train)
+X_test_processed = preprocess_pipeline.fit_transform(X_test, y_test)
 feature_names = numeric_vars + categorical_vars + numeric_var_limited
 X_train_processed = pd.DataFrame(X_train_processed, columns=feature_names, index=X_train.index)
+X_test_processed = pd.DataFrame(X_test_processed, columns=feature_names, index=X_test.index)
 
 knn_classifier = KNeighborsClassifier(n_neighbors=5)
 
