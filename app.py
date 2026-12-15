@@ -50,7 +50,7 @@ def group_rare_categories(X, valid_cats=valid_categories):
     X = X.copy()
     X["Category Name"] = X["Category Name"].where(X["Category Name"].isin(valid_cats), "OTHERS")
     return X
-
+    
 rare_grouper = FunctionTransformer(group_rare_categories)
 
 preprocessor = ColumnTransformer(
@@ -83,6 +83,8 @@ bagging_knn.fit(X_train_processed, y_train)
 
 q75 = df["Product Price"].quantile(0.75)
 q50 = df["Product Price"].quantile(0.5)
+
+categories_input = group_rare_categories(df)
 
 probability_text = html.B(id="probability", children=[], style={})
 loss_text = html.B(id="loss", children=[], style={})
@@ -118,7 +120,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
             dcc.Input(id="input_4", type="number", placeholder="Precio Producto", style={"width":"75px"}),
             dcc.Input(id="input_5", type="number", placeholder="Ratio Descuento", style={"width":"75px"}),
             dcc.Dropdown(id="input_2", options=[{"label": i, "value": i} for i in df["Order Region"].unique()], placeholder="Región", style={"width":"150px"}),
-            dcc.Dropdown(id="input_3", options=[{"label": i, "value": i} for i in X_train_processed["Category Name"].unique()], placeholder="Categoría", style={"width":"150px"}),
+            dcc.Dropdown(id="input_3", options=[{"label": i, "value": i} for i in categories_input["Category Name"].unique()], placeholder="Categoría", style={"width":"150px"}),
             dcc.Dropdown(id="input_6", options=[{"label": i, "value": i} for i in df["Shipping Mode"].unique()], placeholder="Tipo Envío", style={"width":"150px"}),
             html.Button(id="button", className="e4_button", children="Enviar", n_clicks=0)
         ]),
