@@ -180,7 +180,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
 
         object_processed = preprocess_pipeline.transform(new_object)
         
-        prob_fail = calibrated_model.predict_proba(object_processed)[0,0] * 100
+        prob_fail = bagging_knn.predict_proba(object_processed)[0,0] * 100
         loss_income = (prob_fail / 100) * product_price
         
         if loss_income <= q50:
@@ -246,7 +246,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         df_simulation["Shipping Mode"] = shipping_mode
          
         df_simulation_processed = preprocess_pipeline.transform(df_simulation)
-        probs_fail = calibrated_model.predict_proba(df_simulation_processed)[:, 0] * 100  
+        probs_fail = bagging_knn.predict_proba(df_simulation_processed)[:, 0] * 100  
 
         bars_colors = []
         for p in probs_fail:
