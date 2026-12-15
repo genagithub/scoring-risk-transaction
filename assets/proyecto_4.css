@@ -63,7 +63,8 @@ a {
     cursor:pointer;
 }
 .e4_div_prescription{
-    width:100%;
+    width:125px;
+    height: 20px;
     display: flex;
     flex-direction:column;
     justify-content:center;
@@ -77,4 +78,5 @@ a {
     font-size:1em;
     font-weight:bold;
     font-family:sans-serif;
+    margin: 0;
 }
