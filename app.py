@@ -41,6 +41,9 @@ numeric_vars = ["Days for shipment (scheduled)", "Product Price"]
 numeric_var_limited = ["Discount Ratio"]
 categorical_vars = ["Order Region", "Category Name", "Shipping Mode"]
 
+X = df[categorical_vars + numeric_vars + numeric_var_limited]
+y = df["Order Success"]
+
 X_train, X_test, y_train, y_test = train_test_split(X,
                                                     y,
                                                     test_size=0.2,
@@ -92,8 +95,13 @@ bagging_knn.fit(X_train_processed, y_train)
 calibrated_model = CalibratedClassifierCV(estimator=bagging_knn, method="sigmoid")
 calibrated_model.fit(X_test_processed, y_test)
 
-q75 = df["Product Price"].quantile(0.75)
-q50 = df["Product Price"].quantile(0.5)
+probs_hist = calibrated_model.predict_proba(X_test_processed)[:, 0]  
+prices_hist = X_test["Product Price"]  
+
+loss_hist = probs_hist * prices_hist
+
+q50 = round(loss_hist.median(), 2)
+q75 = round(loss_hist.quantile(0.75), 2)
 
 categories_input = group_rare_categories(df)
 
