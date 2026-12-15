@@ -164,7 +164,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
     
     inputs = [var_1, var_2, var_3, var_4, var_5, var_6]
     
-    if n_clicks > 0 and all(v is not None for v in inputs):
+    if n_clicks and n_clicks > 0 and all(v is not None for v in inputs):
         
         new_object = pd.DataFrame({
             "Days for shipment (scheduled)": [float(var_1)],
@@ -179,11 +179,10 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         discount_ratio = float(new_object["Discount Ratio"][0])
 
         object_processed = preprocess_pipeline.transform(new_object)
-        object_processed = pd.DataFrame(object_processed, columns=feature_names)
-
+        
         prob_fail = calibrated_model.predict_proba(object_processed)[0,0] * 100
         loss_income = (prob_fail / 100) * product_price
-
+        
         if loss_income <= q50:
             loss_text = f"${loss_income:,.2f} (Exposición Controlada)"
             color_res2 = "#64748b"
@@ -233,7 +232,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
               
         new_row = {
             "Days for shipment (scheduled)": int(var_1),
-            "Product Price": flaot(var_2),
+            "Product Price": float(var_2),
             "Discount Ratio": float(var_3),
             "Order Region": str(var_4),
             "Category Name": str(var_5),
@@ -247,7 +246,6 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         df_simulation["Shipping Mode"] = shipping_mode
          
         df_simulation_processed = preprocess_pipeline.transform(df_simulation)
-        df_simulation_processed = pd.DataFrame(df_simulation_processed, columns=feature_names)
         probs_fail = calibrated_model.predict_proba(df_simulation_processed)[:, 0] * 100  
 
         bars_colors = []
