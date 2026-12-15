@@ -11,6 +11,7 @@ from category_encoders import TargetEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.ensemble import BaggingClassifier
+from sklearn.calibration import CalibratedClassifierCV
 
 
 df_original = pd.read_csv("data/commercial_planning.csv", encoding="latin-1")
@@ -72,7 +73,9 @@ preprocess_pipeline = Pipeline([
 
 X_train_processed = preprocess_pipeline.fit_transform(X_train, y_train)
 X_test_processed = preprocess_pipeline.fit_transform(X_test, y_test)
+
 feature_names = numeric_vars + categorical_vars + numeric_var_limited
+
 X_train_processed = pd.DataFrame(X_train_processed, columns=feature_names, index=X_train.index)
 X_test_processed = pd.DataFrame(X_test_processed, columns=feature_names, index=X_test.index)
 
@@ -86,6 +89,8 @@ bagging_knn = BaggingClassifier(
     n_jobs=1             
 )
 bagging_knn.fit(X_train_processed, y_train)
+calibrated_model = CalibratedClassifierCV(estimator=bagging_knn, method="sigmoid")
+calibrated_model.fit(X_test_processed, y_test)
 
 q75 = df["Product Price"].quantile(0.75)
 q50 = df["Product Price"].quantile(0.5)
