@@ -151,7 +151,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
 
 def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data):
   
-    fig_update = go.Figure(fig_pca)
+    barchart = go.Figure()
     prob_fail_text = "0.00%"
     loss_text = "0.00"
     action_text = " "
@@ -243,7 +243,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         
         table_data.append(new_row)
 
-    return fig_update, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
+    return barchart, prob_fail_text, style_res1, loss_text, style_res2, action_text, table_data
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8050))
