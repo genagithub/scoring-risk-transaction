@@ -67,7 +67,7 @@ preprocess_pipeline = Pipeline([
 ])
 
 X_train_processed = preprocess_pipeline.fit_transform(X_train, y_train)
-feature_names = numeric_vars + numeric_var_limited + categorical_vars
+feature_names = numeric_vars + categorical_vars + numeric_var_limited
 X_train_processed = pd.DataFrame(X_train_processed, columns=feature_names, index=X_train.index)
 
 knn_classifier = KNeighborsClassifier(n_neighbors=5)
@@ -179,6 +179,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         discount_ratio = float(new_object["Discount Ratio"][0])
 
         object_processed = preprocess_pipeline.transform(new_object)
+        object_processed = pd.DataFrame(object_processed, columns=feature_names)
         
         prob_fail = bagging_knn.predict_proba(object_processed)[0,0] * 100
         loss_income = (prob_fail / 100) * product_price
@@ -246,6 +247,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         df_simulation["Shipping Mode"] = shipping_mode
          
         df_simulation_processed = preprocess_pipeline.transform(df_simulation)
+        df_simulation_processed = pd.DataFrame(df_simulation_processed, columns=feature_names)
         probs_fail = bagging_knn.predict_proba(df_simulation_processed)[:, 0] * 100  
 
         bars_colors = []
