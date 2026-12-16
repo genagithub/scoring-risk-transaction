@@ -144,7 +144,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
             dcc.Dropdown(id="input_6", options=[{"label": i, "value": i} for i in df["Shipping Mode"].unique()], placeholder="Tipo Envío", className="e4_dropdown"),
             html.Button(id="button", className="e4_button", children="Enviar", n_clicks=0)
         ]),
-        html.Div(id="div_prescription", className="e4_div_prescription", children=[
+        html.Div(id="prescription_div", className="e4_prescription_div", children=[
             html.P(["Nivel de riesgo: ", probability_text], className="e4_predict"),
             html.P(["Pérdida estimada: ", loss_text], className="e4_predict"),
             html.P(action_text, className="e4_predict")
