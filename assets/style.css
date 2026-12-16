@@ -63,7 +63,6 @@ a{
 .e4_dropdown .Select-menu-outer {
     top: auto !important;
     bottom: 100% !important;
-    margin-bottom: 2px;
 }
 .e4_button:hover{
     cursor:pointer;
