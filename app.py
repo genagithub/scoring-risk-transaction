@@ -108,7 +108,7 @@ categories_input = group_rare_categories(df)
 
 probability_text = html.B(id="probability", children=[], style={})
 loss_text = html.B(id="loss", children=[], style={})
-action_text = html.B(id="action", children=[], style={"font-weight":"500","font-size":"0.8em"})
+action_text = html.B(id="action", children=[], style={"fontWeight":"500"})
 
 app = dash.Dash(__name__)
 server = app.server
