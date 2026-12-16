@@ -20,6 +20,7 @@ df_original = pd.read_csv("data/commercial_planning.csv", encoding="latin-1")
 final_states = ["CLOSED", "COMPLETE", "CANCELED", "SUSPECTED_FRAUD"]
 df_original = df_original[df_original["Order Status"].isin(final_states)]
 df_original["Order Success"] = df_original["Order Status"].isin(["COMPLETE", "CLOSED"]).astype(int)
+df_original["Shipping Mode"] = df_original["Shipping Mode"].replace("Standard Cla", "Standard Class")
 df_original["Discount Ratio"] = df_original["Order Discount"] / df_original["Product Price"]
 
 df = df_original.copy()
