@@ -263,9 +263,10 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         }
         table_data.append(new_row)
 
-        shipping_mode = ["Same Day", "First Class", "Second Class", "Standard Class"]
-        df_simulation = pd.concat([new_object] * len(shipping_mode), ignore_index=True)
-        df_simulation["Shipping Mode"] = shipping_mode
+        discount_ratio = [0.0, 0.05, 0.10, 0.15, 0.20]
+        tags_discount_ratio = ["0%", "5%", "10%", "15%", "20%"]
+        df_simulation = pd.concat([new_object] * len(discount_ratio), ignore_index=True)
+        df_simulation["Discount Ratio"] = discount_ratio
          
         df_simulation_processed = preprocess_pipeline.transform(df_simulation)
         df_simulation_processed = pd.DataFrame(df_simulation_processed, columns=feature_names)
@@ -296,7 +297,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
                
         fig_what_if = go.Figure(
             go.Bar(
-                x=shipping_mode,
+                x=tags_discount_ratio,
                 y=probs_fail,
                 marker_color=bars_colors,
                 text=[f"{p:.1f}%" for p in probs_fail],
@@ -313,7 +314,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         )
 
         fig_what_if.update_layout(
-            title="Simulación What-If: Riesgo según Modalidad de Envío",
+            title="Simulación What-If: Riesgo según Ratio de Descuento",
             yaxis_title="Probabilidad de Fracaso (%)",
             yaxis_range=[0, 105],
             xaxis_title="",
