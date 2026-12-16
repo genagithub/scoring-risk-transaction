@@ -175,7 +175,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
 def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data):
   
     fig_what_if = go.Figure()
-    prob_fail_text = "0.00%"
+    prob_fail_text = "0.0%"
     loss_text = "$0.00"
     action_text = ""
     style_res1 = {"color": "black"}
@@ -219,13 +219,13 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             factor = prob_fail / 25
             hue = int(120 - (factor * 60))
             color_res1 = f"hsl({hue}, 100%, 50%)"
-            prob_fail_text = f"{prob_fail:.2f}% (Tolerable)"
+            prob_fail_text = f"{prob_fail:.1f}% (Tolerable)"
             action_text = "Aprobación automática y liberación inmediata de guía logística: sin fricción comercial."                  
         elif 25.0 < prob_fail <= 40.0:
             factor = (prob_fail - 25) / 25
             hue = int(60 - (factor * 60))
             color_res1 = f"hsl({hue}, 100%, 50%)"
-            prob_fail_text = f"{prob_fail:.2f}% (Preventivo)"
+            prob_fail_text = f"{prob_fail:.1f}% (Preventivo)"
             if loss_income >= q75:
                 action_text = "Validación preventiva prioritaria: confirmación automática por WhatsApp/Email antes del picking."
             else:
@@ -234,7 +234,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             factor = (prob_fail - 40) / 25
             lightness = int(50 - (factor * 15))
             color_res1 = f"hsl(0, 100%, {lightness}%)"
-            prob_fail_text = f"{prob_fail:.2f}% (Crítico)"
+            prob_fail_text = f"{prob_fail:.1f}% (Crítico)"
             if loss_income >= q50 or discount_ratio > 0.15:
                 action_text = "Auditoría comercial obligatoria: retener despacho hasta confirmar pago, stock y datos del comprador."
             else:
@@ -243,7 +243,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             factor = (prob_fail - 70) / 25
             lightness = int(35 - (factor * 20))
             color_res1 = f"hsl(0, 100%, {lightness}%)"
-            prob_fail_text = f"{prob_fail:.2f}% (Bloqueo Preventivo)"
+            prob_fail_text = f"{prob_fail:.1f}% (Bloqueo Preventivo)"
             if loss_income >= q75:
                 action_text = "Bloqueo de despacho inmediato y contacto ejecutivo. Exigir pago anticipado verificado o cambio a envío estándar."
             else:
