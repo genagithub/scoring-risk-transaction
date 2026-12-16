@@ -68,7 +68,7 @@ a{
 .e4_button:hover{
     cursor:pointer;
 }
-.e4_div_prescription{
+.e4_prescription_div {
     width:80%;
     height:100px;
     display: flex;
