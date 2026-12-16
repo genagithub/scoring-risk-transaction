@@ -146,7 +146,7 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
         ]),
         html.Div(id="div_prescription", className="e4_div_prescription", children=[
             html.P(["Nivel de riesgo: ", probability_text], className="e4_predict"),
-            html.P(["Pérdida estimada: $", loss_text], className="e4_predict"),
+            html.P(["Pérdida estimada: ", loss_text], className="e4_predict"),
             html.P(action_text, className="e4_predict")
         ])
     ])
@@ -175,7 +175,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
   
     fig_what_if = go.Figure()
     prob_fail_text = "0.00%"
-    loss_text = "0.00"
+    loss_text = "$0.00"
     action_text = ""
     style_res1 = {"color": "black"}
     style_res2 = {"color": "black"}
@@ -225,7 +225,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             hue = int(60 - (factor * 60))
             color_res1 = f"hsl({hue}, 100%, 50%)"
             prob_fail_text = f"{prob_fail:.2f}% (Preventivo)"
-            if product_price >= q75:
+            if loss_income >= q75:
                 action_text = "Validación preventiva prioritaria: confirmación automática por WhatsApp/Email antes del picking."
             else:
                 action_text = "Flujo estándar con alerta de monitoreo en tránsito: no requiere intervención manual."
@@ -234,7 +234,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             lightness = int(50 - (factor * 15))
             color_res1 = f"hsl(0, 100%, {lightness}%)"
             prob_fail_text = f"{prob_fail:.2f}% (Crítico)"
-            if product_price >= q50 or discount_ratio > 0.15:
+            if loss_income >= q50 or discount_ratio > 0.15:
                 action_text = "Auditoría comercial obligatoria: retener despacho hasta confirmar pago, stock y datos del comprador."
             else:
                 action_text = "Verificación automatizada de doble factor (OTP/Email) antes de asignar transporte."
@@ -243,7 +243,7 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
             lightness = int(35 - (factor * 20))
             color_res1 = f"hsl(0, 100%, {lightness}%)"
             prob_fail_text = f"{prob_fail:.2f}% (Bloqueo Preventivo)"
-            if product_price >= q75:
+            if loss_income >= q75:
                 action_text = "Bloqueo de despacho inmediato y contacto ejecutivo. Exigir pago anticipado verificado o cambio a envío estándar."
             else:
                 action_text = "Cancelación preventiva / re-cotización automática para evitar costos de logística inversa y flete fallido."
