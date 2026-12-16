@@ -6,7 +6,7 @@
     justify-content:center;
     align-items:center
 }
-a {
+a{
   text-decoration: none;
 }
 .e4_title {
@@ -57,8 +57,13 @@ a {
     align-items:center;
     margin-top:0;
 }
-.input{
+.e4_input{
     width: 125px;
+}
+.e4_dropdown .Select-menu-outer {
+    top: auto !important;
+    bottom: 100% !important;
+    margin-bottom: 2px;
 }
 .e4_button:hover{
     cursor:pointer;
