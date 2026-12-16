@@ -273,13 +273,25 @@ def get_risk_prob(n_clicks, var_1, var_2, var_3, var_4, var_5, var_6, table_data
         bars_colors = []
         for p in probs_fail:
             if p <= 25:
-                bars_colors.append("#27ae60")  
+                factor = p / 25
+                hue = int(120 - (factor * 60))
+                color_res = f"hsl({hue}, 100%, 50%)"
+                bars_colors.append(color_res)  
             elif p <= 40:
-                bars_colors.append("#f39c12")  
+                factor = (p - 25) / 25
+                hue = int(60 - (factor * 60))
+                color_res = f"hsl({hue}, 100%, 50%)"
+                bars_colors.append(color_res)  
             elif p <= 70:
-                bars_colors.append("#e67e22")  
+                factor = (p - 40) / 25
+                lightness = int(50 - (factor * 15))
+                color_res = f"hsl(0, 100%, {lightness}%)"
+                bars_colors.append(color_res)  
             else:
-                bars_colors.append("#c0392b")
+                factor = (p - 70) / 25
+                lightness = int(35 - (factor * 20))
+                color_res = f"hsl(0, 100%, {lightness}%)"
+                bars_colors.append(color_res)
                
         fig_what_if = go.Figure(
             go.Bar(
