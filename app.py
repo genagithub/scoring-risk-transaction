@@ -139,9 +139,9 @@ app.layout =  html.Div(id="body", className="e4_body", children=[
             dcc.Input(id="input_1", type="number", placeholder="Días envío", style={"width":"75px"}),
             dcc.Input(id="input_2", type="number", placeholder="Precio Producto", style={"width":"75px"}),
             dcc.Input(id="input_3", type="number", placeholder="Ratio Descuento", style={"width":"75px"}),
-            dcc.Dropdown(id="input_4", options=[{"label": i, "value": i} for i in df["Order Region"].unique()], placeholder="Región", style={"width":"150px"}),
-            dcc.Dropdown(id="input_5", options=[{"label": i, "value": i} for i in categories_input["Category Name"].unique()], placeholder="Categoría", style={"width":"150px"}),
-            dcc.Dropdown(id="input_6", options=[{"label": i, "value": i} for i in df["Shipping Mode"].unique()], placeholder="Tipo Envío", style={"width":"150px"}),
+            dcc.Dropdown(id="input_4", options=[{"label": i, "value": i} for i in df["Order Region"].unique()], placeholder="Región", className="e4_dropdown"),
+            dcc.Dropdown(id="input_5", options=[{"label": i, "value": i} for i in categories_input["Category Name"].unique()], placeholder="Categoría", className="e4_dropdown"),
+            dcc.Dropdown(id="input_6", options=[{"label": i, "value": i} for i in df["Shipping Mode"].unique()], placeholder="Tipo Envío", className="e4_dropdown"),
             html.Button(id="button", className="e4_button", children="Enviar", n_clicks=0)
         ]),
         html.Div(id="div_prescription", className="e4_div_prescription", children=[
