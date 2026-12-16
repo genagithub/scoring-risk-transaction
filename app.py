@@ -25,7 +25,7 @@ df_original["Discount Ratio"] = df_original["Order Discount"] / df_original["Pro
 df = df_original.copy()
 
 df.drop(columns=["Order Status","Order Discount"], inplace=True)
-df = df[df["Discount Ratio"] <= 1]
+df = df[df["Discount Ratio"] <= 0.8]
 df = df.reset_index(drop=True)
 
 def caps_outliers(df, columns):
