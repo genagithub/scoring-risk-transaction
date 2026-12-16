@@ -61,6 +61,7 @@ a{
     width: 125px;
 }
 .e4_dropdown .Select-menu-outer {
+    width: 150px;
     top: auto !important;
     bottom: 100% !important;
 }
