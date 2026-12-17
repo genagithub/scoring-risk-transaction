@@ -9,29 +9,26 @@
 .e4_div_title{
     width: 90%;
     margin: 5px 0 15px 0;
-    padding: 0;
+    padding: 0 10px;
     display: flex;
-    justify-content: space-around;
+    justify-content: center;
     align-items: center;
     text-align: center;
+    color: white;
+    font-family:"no-roboto", sans-serif;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px  1px 0 #000, 1px  1px 0 #000;
 }
 .e4_title {
-    color: white;
     margin: 0;
-    text-align: center;
-    font-family:"no-roboto",sans-serif;
-    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px  1px 0 #000, 1px  1px 0 #000;
 }
 .e4_link{
-    color: white;
-    text-align: center;
-    font-family:"no-roboto",sans-serif;
-    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px  1px 0 #000, 1px  1px 0 #000;
+    margin: 0;
+    font-size: 1.5em;
 }
 .e4_link:hover{
     cursor:pointer;
 }
-.e4_dashboard  {
+.e4_dashboard {
     background-color: white;
     width:90%;
     height:550px;
