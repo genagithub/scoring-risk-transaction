@@ -8,22 +8,23 @@ Como etapa previa, desde el data warehouse se seleccionaron los atributos clave 
 ---
 
 #### 🛠️  Enfoque técnico y modelado
-Se diseñó un modelo de scoring transaccional enfocado en la detección precisa de anomalías operativas, la arquitectura interna del sistema se construyó bajo un enfoque de metamodelado, utilizando como algoritmo base K-Nearest Neighbors y Random Forest para el metaaprendizaje. Además, para una optimización mayor, se aplicaron técnicas de Feature Engineering como las siguientes:
+Se diseñó un modelo prescriptivo de scoring enfocado en la detección precisa de anomalías y toma de decisiones basada en la probabilidad y la pérdida estimada. La arquitectura interna del sistema se construyó bajo un enfoque de metamodelado, utilizando como algoritmo base K-Nearest Neighbors y Random Forest para el metaaprendizaje:
 
-- **Definición de variable objetivo:** Se unificaron y simplificaron múltiples motivos de pérdida operativa (cancelaciones, fraudes o fallos logísticos) en una única variable objetivo binaria.
-- **Estrategia para datos desbalanceados:** Dado que las transacciones fallidas representan una minoría estadística crítica (9% del histórico), se aplicaron técnicas de balanceo de clases para evitar el sesgo hacia la clase mayoritaria.
-- **Numerización y estandarización de variables:** Se implementaron pipelines de codificación Target para las variables cualitativas y estandarización (con capeo de outliers) para las continuas evitando un sesgo de influencia.
+- **Definición de variable objetivo:** Se unificaron y simplificaron múltiples motivos de pérdida operativa (cancelaciones, fraudes o fallos logísticos) en una única variable objetivo binaria (0 : Fracaso / 1 : Cierre exitoso).
+- **Numerización y estandarización de variables:** Se implementaron pipelines de codificación Target para las variables cualitativas y estandarización para las continuas (con acotamiento de outliers en ambas), evitando un sesgo de influencia.
+- **Calibración de probabilidades:** Se aplicó una capa de calibración (CalibratedClassifierCV) sobre el meta-modelo para alinear las probabilidades estimadas con la frecuencia real de fracaso del negocio (optimizando el Brier Score).
+
 
 ---
 
 #### 🚀 Solución analítica: Simulador operativo de ventas
-El resultado final es una herramienta interactiva basada en un asistente inteligente para la toma de decisiones comerciales, protegiendo la operación de la empresa a través de dos pilares:
-- **Procesamiento de inputs:** Permite la introducción de combinaciones logísticas como el destino, el tipo de envío, los días de entrega estimados, entre otras características generando múltiples escenarios posibles.
-- **Visualización reducida:** Implementa visualización de puntos de dispersión, permitiendo observar de forma gráfica la posición de la nueva planificación comercial frente al histórico de la organización.
-- **Clasificación y score de riesgo:** Realiza el análisis de probabilidad de cierre (Win/Loss Probability) o Churn del pipeline, retornando un valor que representa el porcentaje de fracaso sin especificar el tipo.
-
+El resultado final es una aplicación interactiva basada en un asistente inteligente que estructura la evaluación de cada órden a través de los siguientes pilares:
+- **Procesamiento de inputs y registro:** Permite ingresar combinaciones comerciales y logísticas (región de destino, categoría, precio, descuento y modalidad de envío), generando simulaciones en tiempo real y almacenando el historial de planificaciones evaluadas.
+- **Recomendación operativa :** Evalúa la probabilidad de fracaso de la transacción y cuantifica el ingreso en riesgo (pérdida esperada), categorizando la severidad en cuatro niveles de alerta y sugiriendo la acción operativa exacta (aprobación automática, validación preventiva, auditoría comercial o bloqueo de despacho).
+- **Visualización What-If para descuentos:** Evalúa simultáneamente el impacto de distintos niveles de descuento (de 0% a 20%) manteniendo fijas las demás variables de la orden, permitiendo identificar el límite comercial antes de superar el umbral crítico de riesgo del 40%.
+  
 ---
 
 #### 📌 Propósito: Impacto directo
 
-- **Mitigación preventiva:** Al integrarse como un asistente inteligente de scoring y simulación permite al equipo de Ventas y Operaciones introducir variables logísticas para proyectar escenarios y visualizar gráficamente el porcentaje de riesgo de fracaso de una nueva planificación frente al histórico de la empresa. Su implementación transforma la gestión reactiva tradicional en una estrategia preventiva, permitiendo a la gerencia validar la viabilidad real de cada contrato antes de su ejecución, blindando el margen transaccional y facilitando una operación logística con cero incertidumbre.
+- **Mitigación preventiva y protección de margen:** Integrado como una herramienta de control previo al despacho, asiste a los equipos de Ventas y Operaciones para decidir bajo evidencia estadística antes de comprometer recursos logísticos. Al combinar niveles de riesgo calibrados con la exposición monetaria de cada orden y la sensibilidad al descuento, reemplaza la gestión reactiva por protocolos diferenciados: agiliza sin fricción las ventas seguras, focaliza la auditoría comercial únicamente en operaciones de alto impacto financiero y permite ajustar incentivos comerciales a tiempo para blindar el margen.
