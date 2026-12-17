@@ -115,7 +115,7 @@ app = dash.Dash(__name__)
 server = app.server
 
 app.layout =  html.Div(id="body", className="e4_body", children=[
-    html.Div(id="div_title", children=[html.H1("Recomendaciones operativas en planificaciones comerciales", id="title", className="e4_title"), html.Span("—", style={"color": "#95a5a6"}), html.A("Documentacion📖", href="https://github.com/genagithub/scoring-risk-transaction/blob/main/README.md", target="_blank", id="link", className="e4_link"])
+    html.Div(id="div_title", className="e4_div_title", children=[html.H1("Recomendaciones operativas en planificaciones comerciales", id="title", className="e4_title"), html.Span("—", style={"color": "#95a5a6"}), html.A("Documentacion📖", href="https://github.com/genagithub/scoring-risk-transaction/blob/main/README.md", target="_blank", id="link", className="e4_link"])
     html.Div(id="dashboard", className="e4_dashboard", children=[
         html.Div(id="graph_div", className="e4_graph_div", children=[
             dcc.Graph(id="barchar", className="e4_graph", figure={}),
