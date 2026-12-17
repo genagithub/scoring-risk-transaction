@@ -1,7 +1,7 @@
 ### ⚠️ Scoring de riesgo sobre planificaciones comerciales
 
 #### 🎯 Contexto del problema de negocio 
-Los sectores de Ventas y Operaciones ejecutan sus múltiples transacciones sin saber con certeza la probabilidad real de concreción y los riesgos asociados a cada nuevo contrato, al operar bajo un baseline reactivo y conservador debido a que las pérdidas transaccionales y los fallos logísticos representan una pequeña proporción del total de las ventas, la gestión interna los asume como eventos poco probables, fortuitos o inherentemente difíciles de anticipar. 
+Los equipos de Ventas y Operaciones ejecutan sus múltiples transacciones sin saber con certeza la probabilidad real de concreción y los riesgos asociados a cada nuevo contrato, al operar bajo un baseline reactivo y conservador debido a que las pérdidas transaccionales y los fallos logísticos representan una pequeña proporción del total de las ventas, la gestión interna los asume como eventos poco probables, fortuitos o inherentemente difíciles de anticipar. 
 
 Como etapa previa, desde el data warehouse se seleccionaron los atributos clave y se agruparon estratégicamente los datos requeridos para el proyecto. Por lo que el objetivo es transformar la previsión comercial tradicional en una herramienta prescriptiva capaz de anticipar riesgos operativos y asegurar la viabilidad de la ejecución antes de la conclusión transaccional.
 
