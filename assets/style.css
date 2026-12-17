@@ -9,7 +9,7 @@
 .e4_div_title{
     width: 90%;
     margin: 5px 0 15px 0;
-    padding: 0 25px;
+    padding: 0;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,6 +17,10 @@
     color: white;
     font-family:"no-roboto", sans-serif;
     text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px  1px 0 #000, 1px  1px 0 #000;
+}
+.e4_span{
+    font-size: 1em;
+    margin: 0 10px
 }
 .e4_title {
     margin: 0;
