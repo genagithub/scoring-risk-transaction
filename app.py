@@ -117,7 +117,7 @@ server = app.server
 app.layout =  html.Div(id="body", className="e4_body", children=[
     html.Div(id="div_title", className="e4_div_title", children=[
         html.H1("Recomendaciones operativas en planificaciones comerciales", id="title", className="e4_title"), 
-        html.Span("—", style={"color": "#95a5a6"}), 
+        html.Span("—", className="e4_span"), 
         html.A("Documentación📖", href="https://github.com/genagithub/scoring-risk-transaction/blob/main/README.md", target="_blank", id="link", className="e4_link")]),
     html.Div(id="dashboard", className="e4_dashboard", children=[
         html.Div(id="graph_div", className="e4_graph_div", children=[
