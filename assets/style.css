@@ -9,7 +9,7 @@
 .e4_div_title{
     width: 90%;
     margin: 5px 0 15px 0;
-    padding: 0 10px;
+    padding: 0 25px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -24,6 +24,7 @@
 .e4_link{
     margin: 0;
     font-size: 1.5em;
+    color: white;
 }
 .e4_link:hover{
     cursor:pointer;
